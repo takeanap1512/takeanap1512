@@ -2,7 +2,7 @@
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#07060f"/><stop offset="1" stop-color="#2b1b4d"/></linearGradient>
 <filter id="glow" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1300" height="700"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <clipPath id="card"><rect width="900" height="234" rx="22"/></clipPath></defs>
-<style>text{font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<style>text{font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif}</style>
 <g clip-path="url(#card)"><rect width="900" height="234" fill="url(#sky)"/>
 <text x="52" y="52" font-size="24" fill="#f3eeff" font-weight="700">Languages behind those lights</text>
 <text x="52" y="77" font-size="15" fill="#b8abd8" >From the public repos I committed to in the last 12 months, weighted by commits.</text>

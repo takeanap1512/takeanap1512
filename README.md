@@ -1,4 +1,4 @@
-<img alt="takeanap. Small apps, built between naps. Rust on the desktop, TypeScript on the web." width="100%" src="./cards/hero.svg">
+<img alt="takeanap, full-stack developer. Web apps with TypeScript and Next.js. Desktop apps with Rust and Tauri." width="100%" src="./cards/hero.svg">
 
 ## Projects
 

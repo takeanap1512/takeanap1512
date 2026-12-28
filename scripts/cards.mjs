@@ -48,7 +48,7 @@ function card(w, h, t, label, css, body) {
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient>
 <filter id="glow" filterUnits="userSpaceOnUse" x="-200" y="-200" width="1300" height="700"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <clipPath id="card"><rect width="${w}" height="${h}" rx="22"/></clipPath></defs>
-<style>text{font-family:${FONT}}${css}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<style>text{font-family:${FONT}}${css}</style>
 <g clip-path="url(#card)"><rect width="${w}" height="${h}" fill="url(#sky)"/>${body}</g><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="21" fill="none" stroke="${t.accent}" stroke-opacity=".2" stroke-width="1.5"/></svg>`;
 }
 
@@ -82,14 +82,14 @@ function hero(t) {
 @keyframes tail{0%,82%,100%{transform:rotate(0)}88%{transform:rotate(-5deg)}94%{transform:rotate(2deg)}}.tail{transform-origin:825px 236px;animation:tail 9s ease-in-out infinite}
 @keyframes zz{0%{opacity:0;transform:translate(0,14px)}25%,65%{opacity:1}100%{opacity:0;transform:translate(-16px,-26px)}}.z{animation:zz 5.4s ease-in-out infinite both}`;
   const z = (x, y, s, d) => `<text class="z" style="animation-delay:${d}s" x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="${t.accent}">z</text>`;
-  return card(900, 300, t, "takeanap: small apps, built between naps", css, `
+  return card(900, 300, t, "takeanap, full-stack developer", css, `
 ${stars(t, [[70, 48, 1.8], [190, 34, 1.2], [330, 60, 1.6], [452, 36, 2], [528, 96, 1.3], [566, 44, 1.7], [866, 52, 1.8], [876, 200, 1.2], [420, 176, 1.2]])}
 <circle cx="735" cy="142" r="146" fill="${t.glow}" opacity=".09"/><circle cx="735" cy="142" r="126" fill="${t.glow}" opacity=".12"/>
 <circle cx="735" cy="142" r="108" fill="${t.orb}" ${GLOW}/>
 <clipPath id="moon"><circle cx="735" cy="142" r="103"/></clipPath><image href="${avatar}" x="632" y="39" width="206" height="206" preserveAspectRatio="xMidYMid slice" clip-path="url(#moon)"/>
-${text(52, 132, 60, t.text, "takeanap", `font-weight="700" letter-spacing="-1.5"`)}
-${text(54, 172, 22, t.soft, "Small apps, built between naps.")}
-${text(54, 206, 16, t.soft, "Rust on the desktop, TypeScript on the web.")}
+${text(52, 116, 60, t.text, "takeanap", `font-weight="700" letter-spacing="-1.5"`)}
+${text(54, 154, 23, t.accent, "Full-stack developer", 'font-weight="600"')}
+${lines(54, 184, 16, t.soft, ["Web apps with TypeScript and Next.js.", "Desktop apps with Rust and Tauri."])}
 ${skyline(t)}
 <rect y="248" width="900" height="52" fill="${t.ledge}"/>
 <rect y="247" width="900" height="1.5" fill="${t.mint}"/>
@@ -143,17 +143,50 @@ const METRO = [
 const INTERCHANGES = ["React", "Playwright", "GitHub Actions"];
 
 function skills(t) {
-  const css = "@keyframes ride{0%,4%{offset-distance:0%}96%,100%{offset-distance:100%}}.train{animation:ride 16s ease-in-out infinite alternate}" +
-    METRO.map((l, i) => `.t${i}{offset-path:path("${l.track}");offset-distance:${[31, 21, 7, 34][i]}%;animation-duration:${[22, 11, 20, 16][i]}s;animation-delay:${-i * 5}s}`).join("");
+  // Trains loop: they slide into the big station at the end of the line and come
+  // back out of the first one. Each route runs 120px past both ends of its track,
+  // and a clip hides that part, so the train looks like it is in a tunnel.
+  //
+  // Timetable: all trains share a 22s cycle (Desktop runs twice in it) and wait in
+  // the tunnel between runs, so two trains never reach the same big station at once.
+  // `start` is when a run leaves, `run` how long it takes, `every` how often, in seconds.
+  // Changing a track or a station position means checking these again.
+  const CAR = 30, routes = [
+    { cars: 3, start: 0, run: 17.6, every: 22, tail: "H942", clip: [150, 0] },
+    { cars: 2, start: 5.2, run: 6.6, every: 11, tail: "V-20", clip: [190, 100] },
+    { cars: 3, start: 8, run: 20.3, every: 22, tail: "V-20", clip: [190, 100] },
+    { cars: 3, start: 17, run: 14.8, every: 22, tail: "V154", clip: [190, 274] },
+  ];
+  let css = "";
+  const trains = METRO.map((l, i) => {
+    const { cars, start, run, every, tail, clip } = routes[i], last = cars - 1, x0 = l.stations[0][1];
+    const route = l.track.replace(`M${x0} ${l.y}`, `M${x0 - 120} ${l.y}`) + tail;
+    css += `.t${i}{offset-path:path("${route}")}`;
+    const body = Array.from({ length: cars }, (_, n) => {
+      const id = `r${i}${n}`, front = n === last, back = n === 0;
+      css += `@keyframes ${id}{0%{offset-distance:${76 - (last - n) * CAR}px}${(run / every * 100).toFixed(2)}%,100%{offset-distance:calc(100% - ${106 - n * CAR}px)}}.${id}{animation:${id} ${every}s linear ${(start - every).toFixed(1)}s infinite}`;
+      const shell = front ? "M-14 -9H4Q14 -9 14 2V6Q14 9 11 9H-14Z" : back ? "M14 -9H-4Q-14 -9 -14 2V6Q-14 9 -11 9H14Z" : "M-14 -9H14V9H-14Z";
+      return `<g class="t${i} ${id}">${front ? '<path d="M13 1L42 -9V13L13 7Z" fill="url(#beam)"/>' : ""}<path d="${shell}" fill="#f6f0ff" stroke="#0a0814" stroke-width="1.5" stroke-linejoin="round"/><path d="M${back ? -13 : -14} 1.5H${front ? 13 : 14}" stroke="${l.color}" stroke-width="3"/>
+${[-9, -2.5, 4].map((x) => `<rect x="${x + (back ? 1.5 : 0)}" y="-6" width="5" height="5.5" rx="1.2" fill="#3a2766"/>`).join("")}${front ? '<circle cx="11" cy="5" r="1.8" fill="#ffd97a"/>' : ""}${back ? '<circle cx="-11" cy="5" r="1.8" fill="#ff5d7a"/>' : ""}</g>`;
+    }).join("");
+    const xMax = i === 0 ? 822 : 900;
+    return `<clipPath id="route${i}"><rect x="${clip[0]}" y="${clip[1]}" width="${xMax - clip[0]}" height="${420 - clip[1]}"/></clipPath><g clip-path="url(#route${i})">${body}</g>`;
+  }).join("");
+
+  const beam = '<linearGradient id="beam"><stop stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>';
   const tracks = METRO.map((l) => `<path d="${l.track}" fill="none" stroke="${l.color}" stroke-width="7" stroke-linecap="round"/>`).join("");
-  const trains = METRO.map((l, i) => `<g class="train t${i}"><rect x="-17" y="-7" width="34" height="14" rx="6" fill="#fff"/><path d="M-10 0h4M-2 0h4M6 0h4" stroke="${t.sky[1]}" stroke-width="5"/></g>`).join("");
-  const stations = METRO.map((l) => l.stations.map(([name, x, side]) => {
-    const hub = INTERCHANGES.includes(name);
-    return `<circle cx="${x}" cy="${l.y}" r="${hub ? 12 : 8}" fill="${t.sky[0]}" stroke="${hub ? "#fff" : l.color}" stroke-width="${hub ? 4 : 3.5}"/>` +
-      text(x, l.y + (side === "up" ? -24 : 32), 16, t.text, name, 'text-anchor="middle" font-weight="600"');
-  }).join("")).join("");
-  const names = METRO.map((l) => text(36, l.y + 6, 16, l.color, l.name.replace("&", "&amp;"), 'font-weight="700"')).join("");
-  return card(900, 420, t, "Skills, drawn as a metro map. " + METRO.map((l) => `${l.name.replace("&", "and")}: ${l.stations.map((x) => x[0]).join(", ")}`).join(". "), css, tracks + trains + stations + names);
+  // Big stations and line starts sit above the trains; the small stops sit below.
+  let stops = "", portals = "", labels = "";
+  for (const l of METRO) {
+    l.stations.forEach(([name, x, side], n) => {
+      const hub = INTERCHANGES.includes(name), portal = hub || n === 0;
+      const dot = `<circle cx="${x}" cy="${l.y}" r="${hub ? 14 : portal ? 12 : 8}" fill="${t.sky[0]}" stroke="${hub ? "#fff" : l.color}" stroke-width="${hub ? 4 : 3.5}"/>`;
+      if (portal) portals += dot; else stops += dot;
+      labels += text(x, l.y + (side === "up" ? -26 : 34), 16, t.text, name, 'text-anchor="middle" font-weight="600"');
+    });
+    labels += text(36, l.y + 6, 16, l.color, l.name.replace("&", "&amp;"), 'font-weight="700"');
+  }
+  return card(900, 420, t, "Skills, drawn as a metro map. " + METRO.map((l) => `${l.name.replace("&", "and")}: ${l.stations.map((x) => x[0]).join(", ")}`).join(". "), css, beam + tracks + stops + trains + portals + labels);
 }
 
 // GitHub does not report languages per commit, so each public repo's language
