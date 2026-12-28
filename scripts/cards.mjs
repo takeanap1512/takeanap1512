@@ -131,28 +131,29 @@ ${lines(44, 106, 17, t.soft, ["YouTube and SoundCloud in one small Windows app",
 ${text(44, 182, 14, t.accent, "Rust, Tauri", 'font-weight="600"')}`);
 }
 
-// Edit this list to change the skills card. Rows wrap on their own.
-const SKILLS = [
-  ["Web", "#5b3fa0", ["TypeScript", "Next.js", "React", "Angular", "NestJS", "Prisma", "PostgreSQL", "Tailwind", "Playwright"]],
-  ["Desktop", "#8a4f9e", ["Tauri", "Rust"]],
-  ["Data & infra", "#454a96", ["Python", "Jupyter", "scikit-learn", "Docker", "GitHub Actions"]],
-  ["Workflow", "#7b4080", ["Claude Code", "pnpm", "Figma", "Linear"]],
+// Skills as a metro map. Each line has a track (SVG path) and its stations:
+// [name, x, label side]. Lines meet where the tools really work together:
+// Tauri apps use a React front end, and GitHub Actions runs the Playwright tests.
+const METRO = [
+  { name: "Web", color: "#b992ff", y: 100, track: "M150 100H822", stations: [["TypeScript", 150, "up"], ["Next.js", 234, "down"], ["React", 318, "up"], ["Angular", 402, "down"], ["NestJS", 486, "up"], ["Prisma", 570, "down"], ["PostgreSQL", 654, "up"], ["Tailwind", 738, "down"], ["Playwright", 822, "up"]] },
+  { name: "Desktop", color: "#ff8fc7", y: 194, track: "M190 194H288Q318 194 318 164V100", stations: [["Rust", 190, "down"], ["Tauri", 268, "down"]] },
+  { name: "Data & infra", color: "#7f92ff", y: 274, track: "M190 274H792Q822 274 822 244V100", stations: [["Python", 190, "down"], ["Jupyter", 300, "down"], ["scikit-learn", 420, "down"], ["Docker", 540, "down"], ["GitHub Actions", 670, "up"]] },
+  { name: "Workflow", color: "#f0d2ff", y: 354, track: "M190 354H640Q670 354 670 324V274", stations: [["Claude Code", 190, "down"], ["pnpm", 300, "down"], ["Figma", 420, "down"], ["Linear", 540, "down"]] },
 ];
+const INTERCHANGES = ["React", "Playwright", "GitHub Actions"];
+
 function skills(t) {
-  const left = 190, right = 860;
-  let y = 32, out = "";
-  for (const [group, color, items] of SKILLS) {
-    out += text(44, y + 22, 16, t.soft, group.replace("&", "&amp;"));
-    let x = left;
-    for (const item of items) {
-      const w = Math.round(item.length * 8.3 + 30);
-      if (x + w > right) { x = left; y += 42; }
-      out += `<rect x="${x}" y="${y}" width="${w}" height="33" rx="9" fill="${color}"/>` + text(x + w / 2, y + 22, 15.5, "#ffffff", item, 'text-anchor="middle" font-weight="600"');
-      x += w + 9;
-    }
-    y += 52;
-  }
-  return card(900, y + 13, t, `Skills: ${SKILLS.flatMap((g) => g[2]).join(", ")}`, "", out);
+  const css = "@keyframes ride{0%,4%{offset-distance:0%}96%,100%{offset-distance:100%}}.train{animation:ride 16s ease-in-out infinite alternate}" +
+    METRO.map((l, i) => `.t${i}{offset-path:path("${l.track}");offset-distance:${[31, 21, 7, 34][i]}%;animation-duration:${[22, 11, 20, 16][i]}s;animation-delay:${-i * 5}s}`).join("");
+  const tracks = METRO.map((l) => `<path d="${l.track}" fill="none" stroke="${l.color}" stroke-width="7" stroke-linecap="round"/>`).join("");
+  const trains = METRO.map((l, i) => `<g class="train t${i}"><rect x="-17" y="-7" width="34" height="14" rx="6" fill="#fff"/><path d="M-10 0h4M-2 0h4M6 0h4" stroke="${t.sky[1]}" stroke-width="5"/></g>`).join("");
+  const stations = METRO.map((l) => l.stations.map(([name, x, side]) => {
+    const hub = INTERCHANGES.includes(name);
+    return `<circle cx="${x}" cy="${l.y}" r="${hub ? 12 : 8}" fill="${t.sky[0]}" stroke="${hub ? "#fff" : l.color}" stroke-width="${hub ? 4 : 3.5}"/>` +
+      text(x, l.y + (side === "up" ? -24 : 32), 16, t.text, name, 'text-anchor="middle" font-weight="600"');
+  }).join("")).join("");
+  const names = METRO.map((l) => text(36, l.y + 6, 16, l.color, l.name.replace("&", "&amp;"), 'font-weight="700"')).join("");
+  return card(900, 420, t, "Skills, drawn as a metro map. " + METRO.map((l) => `${l.name.replace("&", "and")}: ${l.stations.map((x) => x[0]).join(", ")}`).join(". "), css, tracks + trains + stations + names);
 }
 
 // GitHub does not report languages per commit, so each public repo's language
