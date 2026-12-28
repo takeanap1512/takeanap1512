@@ -105,6 +105,28 @@ ${skyline(t)}
 ${z(612, 160, 22, 0)}${z(594, 128, 30, 1.2)}${z(568, 92, 40, 2.4)}`);
 }
 
+function quant(t) {
+  // Decorative candles as [open, close, high, low] in card y coordinates, not market data.
+  const candles = [[158, 146, 138, 164], [146, 152, 140, 160], [152, 132, 126, 156], [132, 138, 124, 146], [138, 116, 108, 142], [116, 124, 110, 134], [124, 104, 96, 128], [104, 110, 92, 120], [110, 88, 80, 114], [88, 96, 78, 104], [96, 72, 62, 100]];
+  const x = (i) => 606 + i * 21;
+  const drawn = candles.map(([o, c, h, l], i) => {
+    const color = c < o ? t.accent : t.mint;
+    return `<path d="M${x(i)} ${h}V${l}" stroke="${color}" stroke-width="2"/><rect x="${x(i) - 6}" y="${Math.min(o, c)}" width="12" height="${Math.abs(o - c)}" rx="2" fill="${color}"/>`;
+  }).join("");
+  const grid = [60, 100, 140, 180].map((y) => `<path d="M590 ${y}H856" stroke="${t.soft}" stroke-opacity=".13"/>`).join("");
+  const steps = [[0, 0], [14, -9], [27, -4], [41, -20], [55, -13], [70, -28], [85, -16], [100, 0]];
+  const css = `${STAR}@keyframes price{${steps.map(([p, y]) => `${p}%{transform:translateY(${y}px)}`).join("")}}@keyframes candle{${steps.map(([p, y]) => `${p}%{transform:scaleY(${(12 - y) / 12})}`).join("")}}
+.price{animation:price 9s ease-in-out infinite}.live{transform-origin:0 84px;animation:candle 9s ease-in-out infinite}`;
+  return card(900, 220, t, "Quant System: a crypto paper-trading platform for people and bots", css, `
+${stars(t, [[552, 40, 1.4], [872, 34, 1.6], [560, 188, 1.2]])}
+${grid}${drawn}
+<path d="M${x(11)} 48V92" stroke="${t.orb}" stroke-width="2" opacity=".6"/><rect class="live" x="${x(11) - 6}" y="72" width="12" height="12" fill="${t.orb}"/>
+<g class="price"><path d="M590 72H856" stroke="${t.orb}" stroke-dasharray="4 5" stroke-opacity=".7"/><circle cx="856" cy="72" r="4.5" fill="${t.orb}"/></g>
+${text(44, 70, 34, t.text, "Quant System", 'font-weight="700"')}
+${lines(44, 106, 17, t.soft, ["A crypto paper-trading platform for people and bots:", "live prices, spot and futures, and its own matching engine."])}
+${text(44, 182, 14, t.accent, "NestJS, Next.js, PostgreSQL, Redis, Docker", 'font-weight="600"')}`);
+}
+
 function bondly(t) {
   // A hexagonal ring with alternating double bonds and one side chain.
   const pt = (i, r) => [Math.cos((i * 60 - 90) * Math.PI / 180) * r, Math.sin((i * 60 - 90) * Math.PI / 180) * r].map((n) => +n.toFixed(1));
@@ -137,7 +159,7 @@ ${text(44, 182, 14, t.accent, "Rust, Tauri", 'font-weight="600"')}`);
 const METRO = [
   { name: "Web", color: "#b992ff", y: 100, track: "M150 100H822", stations: [["TypeScript", 150, "up"], ["Next.js", 234, "down"], ["React", 318, "up"], ["Angular", 402, "down"], ["NestJS", 486, "up"], ["Prisma", 570, "down"], ["PostgreSQL", 654, "up"], ["Tailwind", 738, "down"], ["Playwright", 822, "up"]] },
   { name: "Desktop", color: "#ff8fc7", y: 194, track: "M190 194H288Q318 194 318 164V100", stations: [["Rust", 190, "down"], ["Tauri", 268, "down"]] },
-  { name: "Data & infra", color: "#7f92ff", y: 274, track: "M190 274H792Q822 274 822 244V100", stations: [["Python", 190, "down"], ["Jupyter", 300, "down"], ["scikit-learn", 420, "down"], ["Docker", 540, "down"], ["GitHub Actions", 670, "up"]] },
+  { name: "Data & infra", color: "#7f92ff", y: 274, track: "M190 274H792Q822 274 822 244V100", stations: [["Python", 190, "down"], ["Jupyter", 284, "down"], ["scikit-learn", 384, "down"], ["Redis", 476, "down"], ["Docker", 562, "down"], ["GitHub Actions", 670, "up"]] },
   { name: "Workflow", color: "#f0d2ff", y: 354, track: "M190 354H640Q670 354 670 324V274", stations: [["Claude Code", 190, "down"], ["pnpm", 300, "down"], ["Figma", 420, "down"], ["Linear", 540, "down"]] },
 ];
 const INTERCHANGES = ["React", "Playwright", "GitHub Actions"];
@@ -245,6 +267,6 @@ ${out}<g ${GLOW}>${glow}</g><rect y="256" width="900" height="14" fill="${t.ledg
 }
 
 await mkdir("cards", { recursive: true });
-const cards = { hero, bondly, music, skills, town, languages };
+const cards = { hero, quant, bondly, music, skills, town, languages };
 for (const [name, draw] of Object.entries(cards)) await writeFile(`cards/${name}.svg`, draw(palette));
 console.log(`${Object.keys(cards).length} cards written, ${calendar.totalContributions} contributions`);
