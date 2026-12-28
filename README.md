@@ -2,13 +2,11 @@
 
 ## Projects
 
-<a href="https://github.com/takeanap1512/Quant-System"><img alt="Quant System: a crypto paper-trading platform for people and bots, built with NestJS, Next.js, PostgreSQL, Redis and Docker" width="100%" src="./cards/quant.svg"></a>
-
 <a href="https://github.com/takeanap1512/bondly-frontend"><img alt="Bondly: a life-chemistry chatbot with 3D molecules and step-by-step mechanisms" width="100%" src="./cards/bondly.svg"></a>
 
-<p align="center">Bondly source: <a href="https://github.com/takeanap1512/bondly-frontend">frontend</a> and <a href="https://github.com/takeanap1512/bondly-backend">backend</a></p>
-
 <a href="https://github.com/takeanap1512/Music-Player"><img alt="Music Player: YouTube and SoundCloud in a small Windows app, built with Rust and Tauri" width="100%" src="./cards/music.svg"></a>
+
+<a href="https://github.com/takeanap1512/Quant-System"><img alt="Quant System: a crypto paper-trading platform for people and bots, built with NestJS, Next.js, PostgreSQL, Redis and Docker" width="100%" src="./cards/quant.svg"></a>
 
 ## Skills
 
