@@ -11,6 +11,7 @@ const res = await fetch("https://api.github.com/graphql", {
   headers: { authorization: `bearer ${token}`, "content-type": "application/json" },
   body: JSON.stringify({
     query: `query($login:String!, $from:DateTime!){ user(login:$login){
+      avatarUrl(size:320)
       thisYear: contributionsCollection(from:$from){ contributionCalendar{ totalContributions } }
       contributionsCollection{
         commitContributionsByRepository(maxRepositories:100){ contributions{ totalCount } repository{
@@ -24,6 +25,11 @@ const json = await res.json();
 if (!res.ok || json.errors) throw new Error(JSON.stringify(json.errors ?? json));
 const calendar = json.data.user.contributionsCollection.contributionCalendar;
 const thisYear = json.data.user.thisYear.contributionCalendar.totalContributions;
+
+// Embedded, because images inside a README SVG cannot load other files.
+const avatarRes = await fetch(json.data.user.avatarUrl);
+if (!avatarRes.ok) throw new Error(`Avatar download failed: ${avatarRes.status}`);
+const avatar = `data:${avatarRes.headers.get("content-type")};base64,${Buffer.from(await avatarRes.arrayBuffer()).toString("base64")}`;
 
 const palette = {
   sky: ["#07060f", "#2b1b4d"], text: "#f3eeff", soft: "#b8abd8", orb: "#dccbff", glow: "#a678ff",
@@ -80,6 +86,7 @@ function hero(t) {
 ${stars(t, [[70, 48, 1.8], [190, 34, 1.2], [330, 60, 1.6], [452, 36, 2], [528, 96, 1.3], [566, 44, 1.7], [866, 52, 1.8], [876, 200, 1.2], [420, 176, 1.2]])}
 <circle cx="735" cy="142" r="146" fill="${t.glow}" opacity=".09"/><circle cx="735" cy="142" r="126" fill="${t.glow}" opacity=".12"/>
 <circle cx="735" cy="142" r="108" fill="${t.orb}" ${GLOW}/>
+<clipPath id="moon"><circle cx="735" cy="142" r="103"/></clipPath><image href="${avatar}" x="632" y="39" width="206" height="206" preserveAspectRatio="xMidYMid slice" clip-path="url(#moon)"/>
 ${text(52, 132, 60, t.text, "takeanap", `font-weight="700" letter-spacing="-1.5"`)}
 ${text(54, 172, 22, t.soft, "Small apps, built between naps.")}
 ${text(54, 206, 16, t.soft, "Rust on the desktop, TypeScript on the web.")}
